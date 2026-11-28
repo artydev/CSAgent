@@ -165,7 +165,17 @@ public static class ApiEndpoints
             mcpUrl,
             memory);                          // ← ADD
 
-        await agent.RunAsync(msgs, memoryFile);
+        try
+        {
+            // The client closing the stream (FlowPortal's Stop button) cancels the run: no more LLM calls or tool calls.
+            // A tool already running finishes (or times out) first; ToolDispatcher takes no token.
+            await agent.RunAsync(msgs, memoryFile, ctx.RequestAborted);
+        }
+        catch (Exception ex) when (ctx.RequestAborted.IsCancellationRequested
+                                   && ex is OperationCanceledException or IOException or ObjectDisposedException)
+        {
+            // Nobody is listening any more: nothing to report.
+        }
     }
 
     private static string ResolveMimeType(string fileName, string browserContentType)

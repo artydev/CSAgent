@@ -19,10 +19,18 @@ public sealed class ConfirmationBroker
     /// Called by SseObserver.OnConfirm — suspends the agent loop until
     /// the user clicks Approve or Decline in the UI.
     /// </summary>
-    public Task<bool> WaitForAnswerAsync()
+    public Task<bool> WaitForAnswerAsync(CancellationToken ct = default)
     {
-        _pending = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        return _pending.Task;
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _pending = tcs;
+        if (ct.CanBeCanceled)
+            ct.Register(() =>
+            {
+                // Client gone: free the agent, and drop this confirmation so a later request cannot answer it.
+                tcs.TrySetCanceled(ct);
+                if (ReferenceEquals(_pending, tcs)) _pending = null;
+            });
+        return tcs.Task;
     }
 
     /// <summary>
@@ -72,7 +80,7 @@ public class SseObserver(HttpResponse res, ConfirmationBroker broker) : IAgentOb
     public async Task<bool> OnConfirm(string toolName)
     {
         await Send("confirm", new SseConfirm(toolName));
-        return await broker.WaitForAnswerAsync();
+        return await broker.WaitForAnswerAsync(res.HttpContext.RequestAborted);
     }
 }
 

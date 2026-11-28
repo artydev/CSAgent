@@ -52,10 +52,11 @@ public sealed class CodingAgent : IDisposable
 
     // ── Main loop ────────────────────────────────────────────────────────────
 
-    public async Task RunAsync(JsonArray messages, string memory)
+    /// <param name="ct">Cancels the run from outside (API: the client closed the stream). <see cref="Cancel"/> still works.</param>
+    public async Task RunAsync(JsonArray messages, string memory, CancellationToken ct = default)
     {
         var paths = MemoryPaths.Resolve(memory);   // a folder per memory (see MemoryPaths)
-        _cts = new CancellationTokenSource();
+        _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
 
 
         if (_memory != null)
@@ -91,6 +92,7 @@ public sealed class CodingAgent : IDisposable
 
                 await _observer.OnThought($"MCP connected: {_mcp.Summary}");
             }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }   // client gone: nobody to tell
             catch (Exception ex)
             {
                 await _observer.OnError($"MCP connection error: {ex.Message}");
