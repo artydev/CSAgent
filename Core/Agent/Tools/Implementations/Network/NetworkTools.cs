@@ -182,10 +182,26 @@ public static partial class ToolDispatcher
             if (maxChars < 1) maxChars = 1;
             if (maxChars > 100_000) maxChars = 100_000;
 
-            using var client = CsAgent.Shared.HttpClients.Create(TimeSpan.FromSeconds(30));
+            // Read-only: redirects are followed below, one by one, because one may lead back to this computer.
+            using var client = CsAgent.Shared.HttpClients.Create(TimeSpan.FromSeconds(30), followRedirects: !ReadOnlyMode.Enabled);
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) CsAgent/1.0");
 
-            using var response = await client.GetAsync(uri);
+            const string localRefusal = "Error: fetch_url - refused, this session is read-only (--read-only) and this address "
+                + "is a program running on this computer, which may act on the request.";
+            if (ReadOnlyMode.Enabled && await ReadOnlyMode.IsThisComputerAsync(uri)) return localRefusal;
+
+            var response = await client.GetAsync(uri);
+            for (int hop = 0; ReadOnlyMode.Enabled && hop < 10
+                 && (int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location is { } location; hop++)
+            {
+                var next = new Uri(uri, location);
+                if (next.Scheme != Uri.UriSchemeHttps && next.Scheme != uri.Scheme) break;   // never from https to http
+                if (await ReadOnlyMode.IsThisComputerAsync(next)) { response.Dispose(); return localRefusal; }
+                response.Dispose();
+                uri = next;
+                response = await client.GetAsync(uri);
+            }
+            using var _ = response;
             if (!response.IsSuccessStatusCode)
                 return $"Error: fetch_url - HTTP {(int)response.StatusCode} {response.ReasonPhrase} for '{url}'.";
 

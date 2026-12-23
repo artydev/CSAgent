@@ -25,6 +25,8 @@ public static class ApiHost
             Console.WriteLine(args.ApiKey is null
                 ? "--- Authentication: none (localhost only) ---"
                 : "--- Authentication: API key required (Authorization: Bearer <key> or X-API-Key) ---");
+            if (args.ReadOnly)
+                Console.WriteLine($"--- {ReadOnlyMode.BannerLine} ---");
             Console.WriteLine(args.AutoApprove
                 ? "--- Auto-approve: ON (tools run without confirmation; the shell command filter stays active) ---"
                 : "--- Auto-approve: OFF (destructive tools wait for POST /api/confirm) ---");

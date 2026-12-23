@@ -25,6 +25,7 @@ Il propose trois modes de présentation : une interface terminal (TUI), une inte
 - [Variables d'environnement](#variables-denvironnement)
 - [Arguments de la ligne de commande](#arguments-de-la-ligne-de-commande)
 - [Fonctions de sécurité](#fonctions-de-sécurité)
+  - [Lecture seule](#lecture-seule)
 - [Outils disponibles](#outils-disponibles)
   - [Serveurs MCP](#serveurs-mcp)
 - [Skills](#skills)
@@ -385,6 +386,7 @@ Le routage peut être ajusté sans recompiler. Créez le dossier avec `csagent -
 | `--retry-delay <ms>` | Délai de base (en ms) avant la première nouvelle tentative (par défaut : `1000`) |
 | `--context-chars <n>` | Taille au-delà de laquelle les plus anciens messages sont retirés de l'historique renvoyé à chaque étape (par défaut : `96000`, minimum `8000`). Plus elle est petite, moins on consomme de jetons d'entrée |
 | `--no-compact` | Garde les anciens résultats d'outils en entier et les anciennes images (par défaut, les résultats au-delà des 6 derniers sont coupés à 1 500 caractères dans l'historique, et l'agent peut relancer l'outil ; seule la dernière image est gardée) |
+| `--read-only` | L'agent peut lire, pas modifier : seuls 13 outils de lecture sont permis, même avec `--yes` (voir [Lecture seule](#lecture-seule)) |
 | `--all-tools` | Décrit tous les outils au modèle à chaque étape (par défaut, seuls ceux utiles à la demande sont décrits, voir [Outils disponibles](#outils-disponibles)) |
 | `--no-distill` | Ne résume pas la session à la fin d'une exécution (économise un appel LLM ; voir [Distillation de session](#distillation-de-session-entre-les-sessions)) |
 | `--session <nom>` | Synonyme de `--mem <nom>` : nom de la session, c'est-à-dire du dossier de mémoire (voir [Sessions longues](#sessions-longues-et-commandes-de-session)) |
@@ -520,6 +522,23 @@ La lecture de fichiers de plus de **500 Ko** est bloquée pour éviter les probl
 
 ```
 Error: file too large (1024 KB). Use sh to grep/head.
+```
+
+### Lecture seule
+
+Avec `--read-only`, l'agent peut lire mais ne peut rien modifier. Il n'a droit qu'à cette liste d'outils :
+
+`read_file`, `read_json`, `list_dir`, `tree`, `search_files`, `parse_output`, `read_msg`, `git_status`, `git_diff`, `git_log`, `git_branch`, `web_search`, `fetch_url`
+
+- **Tout le reste est refusé**, y compris `sh`, `copy_file` et tout outil ajouté dans une version future. Ces outils ne sont pas décrits au modèle et sont bloqués s'il les appelle quand même.
+- **`--yes` n'y change rien**, et aucun accord n'est jamais demandé.
+- **Les serveurs MCP ne sont pas utilisés par l'agent** : CSAgent ne peut pas savoir ce que font leurs outils.
+- **`fetch_url` refuse les adresses de ce PC** : un programme local peut agir sur une simple lecture (`csagent --ui` lance un agent sur `GET /api/chat?prompt=…`).
+
+**Limites.** CSAgent écrit toujours son dossier de mémoire (voir `--no-save`) et les suivis `--task`. `web_search` et `fetch_url` ne modifient rien ici, mais envoient une adresse à l'extérieur. En mode API, `/api/audio` enregistre toujours ce que le client envoie. Avec `--workflow`, seules les étapes `agent` sont en lecture seule : CSFlow exécute les autres lui-même.
+
+```bash
+csagent --read-only --prompt "relis Program.cs et dis-moi ce qui peut casser"
 ```
 
 ---
@@ -989,6 +1008,7 @@ Le projet compile directement les sources `Core/`, `Services/`, `Shared/`, `Infr
 | `LlmEndpointTests.cs` | `--endpoint`, `--vision-model`, serveurs locaux et clé d'API |
 | `ModelRouterTests.cs` | Choix automatique du modèle (code / chat / vision) : messages généraux ou de code en français et en anglais, priorité de `--model`, suites après des outils, `--no-route`, serveurs personnalisés, et vérification dans la liste des modèles du serveur (cas inconnu, indisponible, non texte et hors ligne) |
 | `RoutingRulesTests.cs` | Dossier `LLMRoutingRules` (`models.json`, `keywords.json`, `rules.json`) : valeurs par défaut, erreurs signalées sans jamais bloquer, recherche du dossier et rechargement, `--init-routing`, `--explain-routing` ; messages en anglais et en français ; option `--prompt` |
+| `ReadOnlyModeTests.cs` | `--read-only` : outils proposés au modèle, appels forcés refusés sans demande d'accord, serveur MCP jamais contacté, index git intact, adresses de ce PC refusées par `fetch_url` |
 | `ToolSelectorTests.cs` | Choix des outils décrits au modèle : groupes, mots déclencheurs (FR et EN), groupes déjà utilisés, `enable_tools`, outils MCP, requêtes réelles envoyées au modèle, `--all-tools` |
 | `GroupMsgTests.cs` | `group_msg_by_sender` : noms ASCII (accents, espaces, caractères spéciaux), un dossier par expéditeur, noms identiques, fichier illisible, rien d'écrasé, `rename` et `group_by`, dossiers refusés |
 | `MsgTests.cs` / `MsgTestFile.cs` | Lecteur de fichiers Outlook `.msg` (un constructeur réservé aux tests écrit des fichiers `.msg` valides), conversion HTML/RTF en texte, `read_msg`, `save_attachment` et la sûreté des noms de fichiers |

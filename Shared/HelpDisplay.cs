@@ -130,6 +130,9 @@ public static class HelpDisplay
         Console.WriteLine("                       as in interactive mode (default: only the answer)");
         Console.WriteLine("    --yes, -y         Approve every tool call automatically (no confirmation");
         Console.WriteLine("                       prompts). The shell command filter stays active");
+        Console.WriteLine("    --read-only       The agent can only read: files, git status/diff/log/branch, web pages.");
+        Console.WriteLine("                       Every other tool is hidden from the model and blocked, even with");
+        Console.WriteLine("                       --yes; MCP servers are not used by the agent");
         Console.WriteLine("    --host <addr>     With --api: address to listen on (default: localhost).");
         Console.WriteLine("                       A non-local address requires an API key");
         Console.WriteLine("    --api-key <key>   With --api: require this key on every request");

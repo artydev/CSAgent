@@ -33,6 +33,8 @@ public static class LeanUIHost
             Console.WriteLine($"\n--- LeanUI server started at {url} ---");
             if (args.Quiet)
                 Console.WriteLine("--- Quiet: steps, tool calls and results are hidden ---");
+            if (args.ReadOnly)
+                Console.WriteLine($"--- {ReadOnlyMode.BannerLine} ---");
             if (args.AutoApprove)
                 Console.WriteLine("--- Auto-approve: ON (tools run without confirmation) ---");
             if (McpSettings.Resolve(args.McpUrl).Count > 0)

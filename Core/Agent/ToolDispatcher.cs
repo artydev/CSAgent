@@ -27,6 +27,7 @@ public static partial class ToolDispatcher
         bool isWindows,
         SwitchModelHandler? switchModel = null)
     {
+        if (ReadOnlyMode.Refuses(name)) return ReadOnlyMode.Refusal(name);
         try
         {
             var args = JsonNode.Parse(argsJson) ?? new JsonObject();

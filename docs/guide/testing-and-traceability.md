@@ -37,6 +37,7 @@ The README reports a passing test snapshot, but that is a historical repository 
 | DistillationTests.cs | Memory | Distillation enabled |
 | NoDistillTests.cs | Memory | Distillation disabled |
 | SessionCompressTests.cs | Memory | Compression cut point (also inside a long tool loop), tool-call pairing, recap kept by TrimHistory, --no-save gating, --compress-threshold / --no-compress / --no-save / --session parsing |
+| ReadOnlyModeTests.cs | Tools | --read-only: tools offered to the model, forced calls refused without a confirmation, MCP server never contacted, git index untouched, addresses of this computer refused by fetch_url |
 | RecallTests.cs | Memory | Conversation archive and recall tool: what is archived, BM25 ranking, filters, torn lines, duplicates, compression and .empty, history trigger words |
 | TranscribeTests.cs | Audio | Transcription |
 | CalendarTests.cs | Integrations | Calendar behaviour |

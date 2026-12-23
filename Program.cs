@@ -12,7 +12,7 @@ namespace CsAgent;
 
 public static class Program
 {
-    public const string Version = "0.9.23";
+    public const string Version = "0.9.24";
 
     [STAThread]
     public static int Main(string[] args)
@@ -29,6 +29,7 @@ public static class Program
         ContextBudget.ConfigureCompression(parsed.CompressChars, parsed.Compress);
         SessionPersistence.Configure(!parsed.NoSave);
         ToolSelector.Configure(parsed.AllTools);
+        ReadOnlyMode.Configure(parsed.ReadOnly);
 
         if (parsed.ShowHelp) { HelpDisplay.Show(Version); return 0; }
         if (parsed.ShowVersion) { Console.WriteLine($"CSAgent version {Version}"); return 0; }
