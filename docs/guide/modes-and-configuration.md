@@ -55,6 +55,7 @@ The same test group checks parsing of --api, --yes, --host and --api-key in diff
 |---|---|
 | --api | Run without a user interface |
 | --yes, -y, --auto-approve | Automatically approve tool calls that would otherwise require confirmation |
+| --read-only | The agent can only read: every tool outside a fixed list of 13 is hidden and blocked, even with --yes (also works in the other modes) |
 | --host <address> | Select the API listening address; README says default is localhost |
 | --port <number> / -p | Select the listening port |
 | --api-key <key> | Require a bearer key for API requests |

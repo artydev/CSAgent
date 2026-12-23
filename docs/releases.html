@@ -374,9 +374,9 @@ footer p { margin: 0 0 6px; max-width: 60ch; }
     <h1>Historique des versions</h1>
     <p class="lede">Toutes les versions de CsAgent depuis la 0.6.0 : ce que chacune ajoute ou corrige, avec sa date et le nombre de tests.</p>
     <ul class="rel-stats">
-      <li><b>30</b><span>versions</span></li>
-      <li><b>53</b><span>jours, du 6 octobre au 27 novembre 2026</span></li>
-      <li><b>136 → 366</b><span>tests, de la 0.8.0 à la 0.9.23</span></li>
+      <li><b>31</b><span>versions</span></li>
+      <li><b>79</b><span>jours, du 6 octobre au 23 décembre 2026</span></li>
+      <li><b>136 → 375</b><span>tests, de la 0.8.0 à la 0.9.24</span></li>
     </ul>
   </div>
 </div>
@@ -386,6 +386,7 @@ footer p { margin: 0 0 6px; max-width: 60ch; }
     <h2 id="toc-h" class="sr-only">Sommaire</h2>
     <ul class="rel-toc">
       <li class="grp">Série 0.9</li>
+      <li><a href="#v0.9.24">v0.9.24</a></li>
       <li><a href="#v0.9.23">v0.9.23</a></li>
       <li><a href="#v0.9.22">v0.9.22</a></li>
       <li><a href="#v0.9.21">v0.9.21</a></li>
@@ -427,8 +428,27 @@ footer p { margin: 0 0 6px; max-width: 60ch; }
   <div class="wrap">
     <header>
       <h2 id="s0.9-h">Série 0.9</h2>
-      <p>Routage, économie de quota, MCP, nouveaux outils, workflows, sessions longues · Du 10 octobre au 27 novembre 2026</p>
+      <p>Routage, économie de quota, MCP, nouveaux outils, workflows, sessions longues, lecture seule · Du 10 octobre au 23 décembre 2026</p>
     </header>
+    <article class="rel" id="v0.9.24">
+      <div class="rel-meta">
+        <p class="rel-ver"><a href="#v0.9.24">v0.9.24</a></p>
+        <span class="rel-kind feat">Nouveauté</span>
+        <p class="rel-date">23 décembre 2026</p>
+        <p class="rel-tests">375 tests</p>
+      </div>
+      <div class="rel-body">
+        <h3>Agent en lecture seule</h3>
+        <p>Un agent peut maintenant travailler avec la garantie qu'il ne modifie rien, par exemple pour lancer plusieurs relectures en même temps.</p>
+        <ul>
+          <li><code>--read-only</code> permet 13 outils de lecture (fichiers, <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch</code>, web). Tous les autres sont cachés au modèle et bloqués s'il les appelle, même avec <code>--yes</code>.</li>
+          <li>Dans ce mode, l'agent n'utilise pas les serveurs MCP, et <code>fetch_url</code> refuse les adresses de ce PC.</li>
+          <li>Mode API&nbsp;: l'agent s'arrête quand le client ferme la connexion.</li>
+          <li>Rien à faire pour mettre à jour&nbsp;: <code>--read-only</code> est désactivé par défaut.</li>
+        </ul>
+        <p class="rel-links"><a href="https://github.com/artydev/csagent/blob/main/releases/release-0.9.24.md">Note de version complète</a> <a href="https://github.com/artydev/csagent/releases/tag/v0.9.24">Étiquette v0.9.24</a></p>
+      </div>
+    </article>
     <article class="rel" id="v0.9.23">
       <div class="rel-meta">
         <p class="rel-ver"><a href="#v0.9.23">v0.9.23</a></p>

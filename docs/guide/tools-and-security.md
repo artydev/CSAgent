@@ -54,6 +54,12 @@ The README and API-mode tests distinguish confirmation policy from filtering:
 
 Use automatic approval only in a controlled environment with an appropriate user account, working directory, backups and network policy.
 
+## Read-only mode
+
+Since version 0.9.24, --read-only limits the agent to a fixed list of tools that only read: read_file, read_json, list_dir, tree, search_files, parse_output, read_msg, git_status, git_diff, git_log, git_branch, web_search and fetch_url (ReadOnlyMode.AllowedTools). Every other tool, including sh and any tool added later, is not described to the model and is refused if the model calls it anyway. --yes does not change this. The agent does not connect to MCP servers, and fetch_url refuses addresses of this computer, because a local program may act on a GET request.
+
+Limits: CSAgent still writes its own memory folder (see --no-save), web_search and fetch_url send an address to the outside, and the audio endpoints of the API still store what the caller uploads. With --workflow, only the agent steps are read-only; CSFlow runs the other steps itself.
+
 ## Safe operating practices
 
 1. Run the agent with the minimum operating-system permissions needed.

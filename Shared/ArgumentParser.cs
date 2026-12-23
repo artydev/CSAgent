@@ -51,7 +51,8 @@ public sealed record AgentArguments(
     bool Fresh = false,
     int CompressChars = 0,
     bool Compress = true,
-    bool NoSave = false);
+    bool NoSave = false,
+    bool ReadOnly = false);
 
 /// <summary>
 /// Pure argument parsing — no side effects, no console output.
@@ -126,7 +127,8 @@ public static class ArgumentParser
             contextChars, !args.Contains("--no-compact"), args.Contains("--verbose"), args.Contains("--all-tools"),
             mcpUrls, GetValues(args, "--mcp-stdio"), GetValues(args, "--mcp-header"),
             mcpConfig, workflow, args.Contains("--fresh"),
-            GetInt(args, "--compress-threshold", 0), !args.Contains("--no-compress"), noSave);
+            GetInt(args, "--compress-threshold", 0), !args.Contains("--no-compress"), noSave,
+            args.Contains("--read-only"));
     }
 
     private static string GetMemoryFile(string[] args)

@@ -43,7 +43,7 @@ public sealed class CodingAgent : IDisposable
         _memory = memory;                 // ← add this line
 
         var mcpServers = McpSettings.Resolve(mcpUrl);   // --mcp / --mcp-stdio / --mcp-config, plus this URL
-        if (mcpServers.Count > 0)
+        if (mcpServers.Count > 0 && !ReadOnlyMode.Enabled)
             _mcp = new McpHub(mcpServers);
 
         if (_tracker is null && !string.IsNullOrWhiteSpace(_opts.ResumeTaskId))
@@ -68,6 +68,7 @@ public sealed class CodingAgent : IDisposable
                 $"Session summary loaded: {_memory.SessionNoteCount} note(s) from previous sessions (sent to the model as [SESSION CONTEXT]).");
 
         var isWindows = OperatingSystem.IsWindows();
+        ReadOnlyMode.UpdateSystemMessage(messages);
 
         if (!string.IsNullOrWhiteSpace(_opts.ResumeTaskId))
             _tracker = TaskTracker.Load(_opts.ResumeTaskId);
@@ -274,6 +275,11 @@ public sealed class CodingAgent : IDisposable
                     {
                         result = "[dry-run] Tool not executed.";
                     }
+                    else if (ReadOnlyMode.Refuses(funcName))
+                    {
+                        // Before anything that would run the tool or ask the user to confirm it.
+                        result = ReadOnlyMode.Refusal(funcName);
+                    }
                     else if (funcName == ConversationArchive.ToolName)
                     {
                         // Needs this run's memory folder, so it is answered here and not by ToolDispatcher.
@@ -404,6 +410,7 @@ public sealed class CodingAgent : IDisposable
     /// <summary>The tool definitions sent at this step (see <see cref="ToolSelector"/>).</summary>
     private JsonArray? ToolsForStep()
     {
+        if (ReadOnlyMode.Enabled) return ReadOnlyMode.ToolDefinitions;
         if (_toolDefinitions is null) return null;
         if (!ToolSelector.Enabled) return _toolDefinitions;
         return ToolSelector.Build(ToolDispatcher.ToolDefinitions, _mcpDefinitions, _toolGroups, _mcpOn, all: false);

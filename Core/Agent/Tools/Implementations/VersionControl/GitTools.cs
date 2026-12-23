@@ -137,6 +137,9 @@ public static partial class ToolDispatcher
                 }
             };
 
+            // git status and git diff refresh the index file on the way; a read-only session leaves it alone.
+            if (ReadOnlyMode.Enabled) proc.StartInfo.Environment["GIT_OPTIONAL_LOCKS"] = "0";
+
             proc.Start();
             var outTask = proc.StandardOutput.ReadToEndAsync();
             var errTask = proc.StandardError.ReadToEndAsync();

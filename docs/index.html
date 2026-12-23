@@ -234,6 +234,7 @@ Five TODOs in four files. I'll group them by file in TODO.md.
         <div><dt>--quiet</dt><dd>N'affiche que les messages de l'assistant, les avertissements et la ligne finale. Un appel en échec garde une ligne, et une action destructive montre son appel juste avant de demander.</dd></div>
         <div><dt>--dry-run</dt><dd>Simule l'exécution des outils sans rien modifier.</dd></div>
         <div><dt>--yes</dt><dd>Approuve tous les appels d'outils automatiquement. Les filtres de chemins et de commandes restent actifs.</dd></div>
+        <div><dt>--read-only</dt><dd>L'agent peut lire, pas modifier : 13 outils de lecture sont permis, tous les autres sont bloqués, même avec <code>--yes</code>.</dd></div>
         <div><dt>--mem nom</dt><dd>Choisit le dossier de mémoire, un par projet ou par tâche.</dd></div>
       </dl>
     </div>
@@ -533,7 +534,7 @@ dotnet publish -c Release -r <span data-fill="rid">linux-x64</span></pre></div>
     <div class="split wide-right">
       <div class="sec-head" style="margin:0">
         <h2 id="status-h">Où il en est</h2>
-        <p class="lede">Version 0.9.23. Voici ce qui n'existe pas encore, pour que vous ne le découvriez pas à vos dépens.</p>
+        <p class="lede">Version 0.9.24. Voici ce qui n'existe pas encore, pour que vous ne le découvriez pas à vos dépens.</p>
       </div>
       <ul class="limits">
         <li>Les outils Excel et Outlook utilisent l'automatisation COM, donc ils ne fonctionnent que sous Windows.</li>

@@ -43,6 +43,8 @@ public static class TuiHost
                 Console.WriteLine($"  MCP: {McpSettings.Describe(args.McpUrl)}");
             if (args.IsDryRun)
                 Console.WriteLine("  Dry-run: ON (no changes will be made)");
+            if (args.ReadOnly)
+                Console.WriteLine("  " + ReadOnlyMode.BannerLine);
             if (args.AutoApprove)
                 Console.WriteLine("  Auto-approve: ON (tools run without confirmation)");
             if (!string.IsNullOrWhiteSpace(args.TaskSlug))

@@ -104,6 +104,7 @@ static partial class Tests
         await ScriptMode();
         await GroupMsgBySender();
         await ToolSelectorGroup();
+        await ReadOnlyModeGroup();
         await McpStdioGroup();
         await CalendarGroup();
         await ReadFilePaginationGroup();

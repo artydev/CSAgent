@@ -11,7 +11,12 @@ namespace CsAgent.Shared;
 public static class HttpClients
 {
     /// <summary>A new client with this timeout. The caller disposes it, as before.</summary>
-    public static HttpClient Create(TimeSpan timeout) => new(NewHandler()) { Timeout = timeout };
+    public static HttpClient Create(TimeSpan timeout, bool followRedirects = true)
+    {
+        var handler = NewHandler();
+        handler.AllowAutoRedirect = followRedirects;
+        return new HttpClient(handler) { Timeout = timeout };
+    }
 
     /// <summary>The handler behind <see cref="Create"/> (public so a test can look at it).</summary>
     public static HttpClientHandler NewHandler() => new() { DefaultProxyCredentials = CredentialCache.DefaultCredentials };
